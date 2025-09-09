@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Retailer Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* Layout wrapper */
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        body {
+            margin: 0;
+            background: linear-gradient(120deg, #4A90E2, #50E3C2);
+            color: #333;
+        }
+
+        /* Topbar */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: #2c3e50;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 0 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: #2c3e50;
+            color: white;
+            padding: 30px 20px;
+            position: fixed;
+            top: 60px;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            font-size: 22px;
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #fff;
+            padding-bottom: 10px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 12px 15px;
+            margin: 10px 0;
+            text-decoration: none;
+            color: white;
+            background: #34495e;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .sidebar a:hover {
+            background: #1abc9c;
+        }
+
+        .main {
+            flex: 1;
+            margin-left: 240px;
+            /* offset for fixed sidebar */
+            padding: 80px 40px 40px;
+            /* top padding to account for topbar */
+            overflow-y: auto;
+        }
+
+        .main>div {
+            margin-bottom: 40px;
+            width: 100%;
+        }
+
+        .section-title {
+            font-size: 26px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .filters button,
+        .filters select {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .filters button:hover,
+        .filters select:hover {
+            background: #1abc9c;
+            color: white;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 40px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th,
+        td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #2980b9;
+            color: white;
+        }
+
+        canvas {
+            display: block;
+            margin: 20px auto;
+            max-width: 500px;
+            height: 300px !important;
+        }
+
+        .management-panel {
+            text-align: right;
+            margin-top: 20px;
+        }
+
+        .management-panel button {
+            padding: 10px 20px;
+            background: #34495e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .management-panel button:hover {
+            background: #1abc9c;
+        }
+
+        @media screen and (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                top: 0;
+                left: 0;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 100px 20px 20px;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+        }
+
+        .customer-table {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+        }
+
+        .dropdown-menu.fade {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+
+        .customer-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .dropdown-menu.fade.show {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Hover effect for dropdown items */
+        .topbar {
+            background: #2c3e50;
+            /* match distributor */
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 10px 20px;
+        }
+
+        .topbar .btn {
+            background: #34495e;
+            border: none;
+            color: white;
+            font-weight: 500;
+        }
+
+        .topbar .btn:hover {
+            background: #1abc9c;
+            color: white;
+        }
+
+        .dropdown-item {
+            transition: background 0.2s, transform 0.1s;
+            border-radius: 6px;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f1f3f5;
+            transform: translateX(3px);
+        }
+
+        .table-container {
+            max-height: 300px;
+            /* adjust height as needed */
+            overflow-y: auto;
+            /* enable vertical scroll */
+            border-radius: 10px;
+        }
+
+        .table-container table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-container thead th {
+            position: sticky;
+            /* keep headers visible */
+            top: 0;
+            background: #2980b9;
+            color: white;
+            z-index: 2;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="topbar d-flex justify-content-end p-2">
+        <div class="dropdown">
+            <button class="btn btn-outline-light dropdown-toggle px-3 py-2 rounded-pill shadow-sm" type="button"
+                id="accountMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-person-circle me-2"></i> Account
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end fade shadow border-0 rounded-3" aria-labelledby="accountMenu">
+                <li>
+                    <a class="dropdown-item d-flex align-items-center text-danger fw-semibold" href="/logout">
+                        <i class="bi bi-box-arrow-right me-2"></i> Logout
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2>Retailer Panel</h2>
+            <a href="#Reports"> 📊 Customer Reports</a>
+            <a href="#charts">📈 Analytics</a>
+            <a href="#summary"> 📊 Summary</a>
+            <a href="#manage">⚙️ Manage Customers</a>
+        </div>
+
+        <!-- Main -->
+        <div class="main">
+            <!-- Reports -->
+            <div id="Reports">
+                <div class="section-title">Customer Reports</div>
+                <div class="filters">
+                    <button>Today</button>
+                    <button>Yesterday</button>
+                    <button>This Week</button>
+                    <button>Last Week</button>
+                    <button>This Month</button>
+                    <button>Last Month</button>
+                    <button>Custom Date</button>
+                    <select id="regionFilter">
+                        <option value="">All Regions</option>
+                    </select>
+                </div>
+                <div class="card">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Region</th>
+                                    <th>Sales</th>
+                                    <th>Stock</th>
+                                    <th>Due</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in reports %}
+                                <tr>
+                                    <td>{{ r.name }}</td>
+                                    <td>{{ r.region }}</td>
+                                    <td>₹{{ r.sales }}</td>
+                                    <td>₹{{ r.stock }}</td>
+                                    <td>₹{{ r.due }}</td>
+                                    <td>{{ r.created_at.strftime('%Y-%m-%d') if r.created_at else '' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+
+
+                <!-- Analytics -->
+                <div id="charts">
+                    <div class="section-title">Analytics</div>
+                    <div class="card">
+                        <p>📊 Customer Sales</p>
+                        <canvas id="customerSalesChart"></canvas>
+                        <p style="margin-top:40px;">🌍 Region-wise Customers</p>
+                        <canvas id="customerRegionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Management -->
+                <div id="manage">
+                    <div class="section-title">Management Panel</div>
+                    <div class="card">
+                        <div class="management-panel">
+                            <button id="add-user-btn">➕ Add Members by Role</button>
+                        </div>
+                    </div>
+
+                    <!-- Summary -->
+                    <div id="summary">
+                        <div class="section-title">Summary</div>
+                        <div class="card">
+                            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;">
+                                <div>
+                                    <h4>👥 Total Customers</h4>
+                                    <p style="font-size:20px;font-weight:bold;">{{ summary.total or 0 }}</p>
+                                </div>
+                                <div>
+                                    <h4>💰 Total Sales</h4>
+                                    <p style="font-size:20px;font-weight:bold;">₹{{ summary.sales or 0 }}</p>
+                                </div>
+                                <div>
+                                    <h4>✅ Active Customers</h4>
+                                    <p style="font-size:20px;font-weight:bold;">{{ summary.active or 0 }}</p>
+                                </div>
+                                <div>
+                                    <h4>🚫 Inactive Customers</h4>
+                                    <p style="font-size:20px;font-weight:bold;">{{ summary.inactive or 0 }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scripts -->
+        <script>
+            async function loadRegions() {
+                const res = await fetch("/api/regions");
+                const data = await res.json();
+                const select = document.getElementById("regionFilter");
+                select.innerHTML = '<option value="">All Regions</option>';
+                [...new Set(data.regions)].forEach(region => {
+                    const opt = document.createElement("option");
+                    opt.value = region;
+                    opt.textContent = region;
+                    select.appendChild(opt);
+                });
+            }
+
+            async function loadReports(region = "", filter = "today", custom_date = "") {
+                let url = `/api/reports?user_type=retailer&filter=${filter}`;
+                if (region) url += `&region=${encodeURIComponent(region)}`;
+                if (filter === "custom" && custom_date) url += `&custom_date=${encodeURIComponent(custom_date)}`;
+
+                const res = await fetch(url);
+                const data = await res.json();
+                const tbody = document.querySelector("#Reports table tbody");
+                tbody.innerHTML = "";
+
+                if (data.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5">No data available</td></tr>`;
+                    return;
+                }
+
+                data.forEach(r => {
+                    tbody.insertAdjacentHTML("beforeend", `
+                <tr>
+                    <td>${r.name}</td>
+                    <td>${r.region}</td>
+                    <td>₹${r.sales || 0}</td>
+                    <td>₹${r.stock || 0}</td>
+                    <td>₹${r.due || 0}</td>
+                    <td>${r.created_at ? r.created_at.split("T")[0] : ''}</td> <!-- ✅ Added -->
+                </tr>`);
+                });
+            }
+
+            function attachFilters() {
+                const buttons = document.querySelectorAll("#Reports .filters button");
+                const regionSel = document.getElementById("regionFilter");
+
+                buttons.forEach(btn => {
+                    btn.addEventListener("click", async () => {
+                        let filter = btn.textContent.toLowerCase().replace(" ", "_");
+                        if (filter === "custom_date") {
+                            const date = prompt("Enter custom date (YYYY-MM-DD):");
+                            if (!date) return;
+                            await loadReports(regionSel.value, "custom", date);
+                        } else {
+                            await loadReports(regionSel.value, filter);
+                        }
+                    });
+                });
+
+                regionSel.addEventListener("change", () => {
+                    loadReports(regionSel.value);
+                });
+            }
+
+            async function loadCustomers() {
+                const res = await fetch("/api/customers");
+                const data = await res.json();
+                const tbody = document.getElementById("customerTableBody");
+                tbody.innerHTML = "";
+                if (data.length === 0) {
+                    tbody.innerHTML = "<tr><td colspan='3'>No customers found</td></tr>";
+                    return;
+                }
+                data.forEach(c => {
+                    tbody.insertAdjacentHTML("beforeend", `
+                <tr>
+                    <td>${c.name || 'Unknown'}</td>
+                    <td>${c.status || 'N/A'}</td>
+                    <td>${c.region || 'N/A'}</td>
+                </tr>`);
+                });
+            }
+
+            document.addEventListener("DOMContentLoaded", () => {
+                loadRegions();
+                loadReports();
+                loadCustomers();
+                attachFilters();
+            });
+        </script>
+
+        <script>
+            async function loadCustomerSales() {
+                const res = await fetch("/api/analytics/sales");
+                const data = await res.json();
+                new Chart(document.getElementById("customerSalesChart"), {
+                    type: "bar",
+                    data: {
+                        labels: data.map(i => i.name),
+                        datasets: [{ label: "Total Sales (₹)", data: data.map(i => i.total_sales) }]
+                    }
+                });
+            }
+
+            async function loadRegionCustomers() {
+                const res = await fetch("/api/analytics/regions");
+                const data = await res.json();
+                new Chart(document.getElementById("customerRegionChart"), {
+                    type: "pie",
+                    data: {
+                        labels: data.map(i => i.region),
+                        datasets: [{ label: "Customers", data: data.map(i => i.customer_count) }]
+                    }
+                });
+            }
+
+            loadCustomerSales();
+            loadRegionCustomers();
+        </script>
+        <script>
+            async function selectRoleFromDropdown() {
+                return new Promise((resolve) => {
+                    const modal = document.createElement("div");
+                    modal.style = `position: fixed; top:0; left:0; width:100%; height:100%;
+                background:rgba(0,0,0,0.5); display:flex; align-items:center;
+                justify-content:center; z-index:1000;`;
+                    modal.innerHTML = `
+                <div style="background: white; padding: 30px; border-radius: 12px; width: 300px;">
+                    <h3>Select Role</h3>
+                    <select id="roleDropdown" style="width: 100%; padding: 8px; margin-top: 15px;">
+                        <option value="Customer">Customer</option>
+                    </select>
+                    <div style="margin-top: 20px; text-align: right;">
+                        <button id="confirmRole" style="padding: 6px 12px;">OK</button>
+                    </div>
+                </div>`;
+                    document.body.appendChild(modal);
+
+                    modal.querySelector("#confirmRole").onclick = () => {
+                        const role = modal.querySelector("#roleDropdown").value;
+                        modal.remove();
+                        resolve(role);
+                    };
+                });
+            }
+
+            document.addEventListener("DOMContentLoaded", () => {
+                // ➕ Add Members button
+                document.getElementById("add-user-btn").addEventListener("click", async () => {
+                    const name = prompt("Enter Full Name (optional):") || "";
+                    const email = prompt("Enter Email (required):");
+                    if (!email) return alert("Email is required");
+
+                    const role = await selectRoleFromDropdown();
+                    if (!role) return;
+
+                    const res = await fetch("/admin/add-user", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ name, email, role })
+                    });
+
+                    if (res.ok) {
+                        alert("User added successfully!");
+                    } else {
+                        const err = await res.json();
+                        alert(err.message || "Failed to add user");
+                    }
+                });
+            });
+        </script>
+        <script>
+            document.getElementById("logoutBtn").addEventListener("click", () => {
+                // Just redirect to Flask's /logout
+                window.location.href = "/logout";
+            });
+        </script>
+
+</body>
+
+</html>

@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Billing Page</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(120deg, #f6f9fc, #e0ecf9);
+    }
+
+    .title-bar {
+      background-color: #004080;
+      color: white;
+      padding: 20px;
+      font-size: 22px;
+      font-weight: bold;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    .back-button {
+      margin: 15px 30px;
+      display: inline-block;
+      background: #d0d8e4;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      text-decoration: none;
+      color: black;
+      transition: all 0.3s ease;
+      border: none;
+    }
+
+    .back-button:hover {
+      background: #b0c0d8;
+      transform: translateX(-3px);
+    }
+
+    .back-button i {
+      margin-right: 5px;
+    }
+
+    .card-header {
+      background-color: #eaf0f6;
+      color: #004080;
+      font-weight: 600;
+      padding: 15px 20px;
+    }
+
+    .price-details div {
+      display: flex;
+      justify-content: space-between;
+      margin: 8px 0;
+    }
+
+    .tab-buttons .btn.active {
+      background-color: #004080;
+      color: white;
+    }
+
+    .summary {
+      font-weight: bold;
+      margin-top: 15px;
+      color: green;
+      font-size: 1.1rem;
+    }
+
+    .policy-content {
+      display: none;
+      margin-top: 15px;
+      background: #f8f9fa;
+      border-radius: 5px;
+      padding: 15px;
+      border-left: 4px solid #ffc107;
+    }
+
+    .btn-action {
+      padding: 10px 20px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .btn-action i {
+      margin-right: 8px;
+    }
+
+    .btn-primary {
+      background-color: #004080;
+      border-color: #004080;
+    }
+
+    .btn-primary:hover {
+      background-color: #003366;
+      border-color: #003366;
+    }
+
+    .btn-success {
+      background-color: #28a745;
+      border-color: #28a745;
+    }
+
+    .btn-success:hover {
+      background-color: #218838;
+      border-color: #218838;
+    }
+
+    .btn-warning {
+      background-color: #ffc107;
+      border-color: #ffc107;
+      color: #212529;
+    }
+
+    .btn-warning:hover {
+      background-color: #e0a800;
+      border-color: #e0a800;
+    }
+
+    .btn-dark {
+      background-color: #343a40;
+      border-color: #343a40;
+    }
+
+    .btn-dark:hover {
+      background-color: #23272b;
+      border-color: #23272b;
+    }
+
+    .payment-method {
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .payment-method:hover {
+      border-color: #004080;
+      box-shadow: 0 0 0 1px #004080;
+    }
+
+    .payment-method.active {
+      border-color: #004080;
+      background-color: #f0f7ff;
+      box-shadow: 0 0 0 2px #004080;
+    }
+
+    .payment-method i {
+      font-size: 1.5rem;
+      margin-right: 10px;
+      color: #004080;
+    }
+
+    .form-control:focus {
+      border-color: #004080;
+      box-shadow: 0 0 0 0.25rem rgba(0, 64, 128, 0.25);
+    }
+
+    .form-check-input:checked {
+      background-color: #004080;
+      border-color: #004080;
+    }
+
+    @media (max-width: 768px) {
+      .back-button {
+        margin: 10px 15px;
+      }
+
+      .btn-action {
+        width: 100%;
+        margin-bottom: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="title-bar"><i class="fas fa-shopping-cart"></i> Billing - Checkout</div>
+  <a href="{{ url_for('cart') }}" class="back-button">
+    <i class="fas fa-arrow-left"></i> Back to Cart
+  </a>
+
+  <div class="container my-4">
+    <div class="row g-4">
+      <!-- Main Column -->
+      <div class="col-lg-8">
+        <!-- Delivery Address -->
+        <div class="card shadow">
+          <div class="card-header"><i class="fas fa-map-marker-alt me-2"></i>1. Delivery Address</div>
+          <div class="card-body row g-3" id="address-section">
+            <div class="col-md-6">
+              <label for="name" class="form-label">Full Name</label>
+              <input type="text" class="form-control" id="name" placeholder="Enter your full name" />
+            </div>
+            <div class="col-md-6">
+              <label for="phone" class="form-label">Phone Number</label>
+              <input type="text" class="form-control" id="phone" placeholder="Enter phone number" />
+            </div>
+            <div class="col-md-4">
+              <label for="pincode" class="form-label">Pincode</label>
+              <input type="text" class="form-control" id="pincode" placeholder="Enter pincode" />
+            </div>
+            <div class="col-md-4">
+              <label for="city" class="form-label">City</label>
+              <input type="text" class="form-control" id="city" placeholder="Enter city" />
+            </div>
+            <div class="col-md-4">
+              <label for="state" class="form-label">State</label>
+              <input type="text" class="form-control" id="state" placeholder="Enter state" />
+            </div>
+            <div class="col-md-12">
+              <label for="address" class="form-label">Full Address</label>
+              <textarea class="form-control" id="address" rows="2" placeholder="Enter full address"></textarea>
+            </div>
+            <div class="col-12 text-end">
+              <button class="btn btn-primary btn-action" onclick="saveAddress()">
+                <i class="fas fa-save"></i>Save Address
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="card shadow mt-4" id="order-summary-section">
+          <div class="card-header"><i class="fas fa-receipt me-2"></i>2. Order Summary</div>
+          <div class="card-body" id="order-summary">
+            <div id="order-items-container"></div>
+            <button class="btn btn-primary btn-action w-100" onclick="continueToPayment()">
+              <i class="fas fa-credit-card"></i>Continue to Payment
+            </button>
+          </div>
+        </div>
+
+        <!-- Payment Options -->
+        <div class="card shadow mt-4 d-none" id="payment-section">
+          <div class="card-header"><i class="fas fa-money-bill-wave me-2"></i>3. Payment Options</div>
+          <div class="card-body">
+            <div class="mb-4">
+              <h5>Select Payment Method</h5>
+              <div class="row mt-3">
+                <div class="col-md-6">
+                  <div class="payment-method" onclick="selectPaymentMethod('upi', event)">
+                    <div class="d-flex align-items-center">
+                      <i class="fas fa-mobile-alt"></i>
+                      <div>
+                        <h6>UPI Payment</h6>
+                        <small class="text-muted">Google Pay, PhonePe, Paytm, etc.</small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="payment-method" onclick="selectPaymentMethod('card', event)">
+                    <div class="d-flex align-items-center">
+                      <i class="far fa-credit-card"></i>
+                      <div>
+                        <h6>Credit/Debit Card</h6>
+                        <small class="text-muted">Visa, Mastercard, Rupay, etc.</small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="payment-method" onclick="selectPaymentMethod('net', event)">
+                    <div class="d-flex align-items-center">
+                      <i class="fas fa-university"></i>
+                      <div>
+                        <h6>Net Banking</h6>
+                        <small class="text-muted">All major banks supported</small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="payment-method" onclick="selectPaymentMethod('cod', event)">
+                    <div class="d-flex align-items-center">
+                      <i class="fas fa-money-bill-alt"></i>
+                      <div>
+                        <h6>Cash on Delivery</h6>
+                        <small class="text-muted">Pay when you receive</small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Payment Method Details -->
+            <div id="payment-details">
+              <!-- UPI Payment -->
+              <div class="payment-detail" id="upi-details" style="display: none;">
+                <h5 class="mb-3"><i class="fas fa-mobile-alt me-2"></i>UPI Payment</h5>
+                <div class="mb-3">
+                  <label class="form-label">Select UPI App</label>
+                  <div class="d-flex flex-wrap gap-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="upiApp" id="googlePay" checked />
+                      <label class="form-check-label" for="googlePay">
+                        <i class="fab fa-google text-primary"></i> Google Pay
+                      </label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="upiApp" id="phonePe" />
+                      <label class="form-check-label" for="phonePe">
+                        <i class="fas fa-mobile-alt text-info"></i> PhonePe
+                      </label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="upiApp" id="paytm" />
+                      <label class="form-check-label" for="paytm">
+                        <i class="fas fa-wallet text-primary"></i> Paytm
+                      </label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="upiApp" id="bhim" />
+                      <label class="form-check-label" for="bhim">
+                        <i class="fas fa-rupee-sign text-success"></i> BHIM UPI
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label for="upiId" class="form-label">Enter UPI ID</label>
+                  <input type="text" class="form-control" id="upiId" placeholder="yourname@upi" />
+                  <small class="text-muted">Example: name@oksbi, 1234567890@paytm</small>
+                </div>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-outline-secondary" onclick="verifyUPI()">
+                    <i class="fas fa-check-circle"></i> Verify UPI ID
+                  </button>
+                  <button class="btn btn-success btn-action" id="pay-upi-btn" onclick="payNow()">
+                    <i class="fas fa-lock"></i> Pay ₹<span id="pay-upi-amount">0</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Card Payment -->
+              <div class="payment-detail" id="card-details" style="display: none;">
+                <h5 class="mb-3"><i class="far fa-credit-card me-2"></i>Card Payment</h5>
+                <div class="btn-group mb-3" role="group">
+                  <button class="btn btn-outline-primary active" onclick="switchCardTab(this, 'credit')">
+                    <i class="far fa-credit-card"></i> Credit Card
+                  </button>
+                  <button class="btn btn-outline-primary" onclick="switchCardTab(this, 'debit')">
+                    <i class="fas fa-credit-card"></i> Debit Card
+                  </button>
+                </div>
+                <div id="credit" class="card-tab">
+                  <div class="mb-3">
+                    <label class="form-label">Cardholder Name</label>
+                    <input type="text" class="form-control" placeholder="Name on card" />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Card Number</label>
+                    <input type="text" class="form-control" placeholder="1234 5678 9012 3456" />
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Expiry Date</label>
+                      <input type="text" class="form-control" placeholder="MM/YY" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">CVV</label>
+                      <input type="text" class="form-control" placeholder="123" />
+                      <small class="text-muted">3-digit code on back of card</small>
+                    </div>
+                  </div>
+                  <button class="btn btn-success btn-action" onclick="payNow()">
+                    <i class="fas fa-lock"></i> Pay ₹<span id="pay-card-amount">0</span>
+                  </button>
+                </div>
+                <div id="debit" class="card-tab d-none">
+                  <div class="mb-3">
+                    <label class="form-label">Cardholder Name</label>
+                    <input type="text" class="form-control" placeholder="Name on card" />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Card Number</label>
+                    <input type="text" class="form-control" placeholder="1234 5678 9012 3456" />
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Expiry Date</label>
+                      <input type="text" class="form-control" placeholder="MM/YY" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">CVV</label>
+                      <input type="text" class="form-control" placeholder="123" />
+                      <small class="text-muted">3-digit code on back of card</small>
+                    </div>
+                  </div>
+                  <button class="btn btn-success btn-action" onclick="payNow()">
+                    <i class="fas fa-lock"></i> Pay ₹<span id="pay-debit-amount">0</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Net Banking -->
+              <div class="payment-detail" id="net-details" style="display: none;">
+                <h5 class="mb-3"><i class="fas fa-university me-2"></i>Net Banking</h5>
+                <div class="mb-3">
+                  <label class="form-label">Select Your Bank</label>
+                  <select class="form-select" id="bank-select">
+                    <option selected disabled>Choose your bank</option>
+                    <option>State Bank of India</option>
+                    <option>HDFC Bank</option>
+                    <option>ICICI Bank</option>
+                    <option>Axis Bank</option>
+                    <option>Kotak Mahindra Bank</option>
+                    <option>Punjab National Bank</option>
+                    <option>Bank of Baroda</option>
+                    <option>Canara Bank</option>
+                  </select>
+                </div>
+                <button class="btn btn-success btn-action" id="pay-net-btn" onclick="payNow()">
+                  <i class="fas fa-lock"></i> Pay ₹<span id="pay-net-amount">0</span>
+                </button>
+              </div>
+
+              <!-- COD -->
+              <div class="payment-detail" id="cod-details" style="display: none;">
+                <h5 class="mb-3"><i class="fas fa-money-bill-alt me-2"></i>Cash on Delivery</h5>
+                <div class="alert alert-info">
+                  <i class="fas fa-info-circle me-2"></i>
+                  You will pay ₹<span id="cod-amount-display">0</span> in cash when you receive your order.
+                </div>
+                <div class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" id="codTerms" required />
+                  <label class="form-check-label" for="codTerms">
+                    I agree to the Cash on Delivery terms and conditions
+                  </label>
+                </div>
+                <button class="btn btn-success btn-action" onclick="payNow()">
+                  <i class="fas fa-check-circle"></i> Place Order ₹<span id="pay-cod-amount">0</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Invoice & Policy -->
+        <div class="card shadow mt-4">
+          <div class="card-header"><i class="fas fa-file-invoice me-2"></i>4. Invoice & Return Policy</div>
+          <div class="card-body">
+            <button class="btn btn-dark btn-action mb-3" onclick="generateInvoicePDF()">
+              <i class="fas fa-download"></i>Download Invoice
+            </button><br />
+            <button class="btn btn-warning btn-action" onclick="togglePolicy()">
+              <i class="fas fa-info-circle"></i>View Replacement & Refund Policy
+            </button>
+            <div class="policy-content" id="policy">
+              <ul>
+                <li><i class="fas fa-check-circle text-success me-2"></i>Items eligible for replacement within 7 days
+                </li>
+                <li><i class="fas fa-check-circle text-success me-2"></i>Unused condition with original packaging</li>
+                <li><i class="fas fa-check-circle text-success me-2"></i>Refunds processed in 5-7 business days</li>
+                <li><i class="fas fa-check-circle text-success me-2"></i>Digital products are non-refundable</li>
+                <li><i class="fas fa-check-circle text-success me-2"></i>COD refunds via bank transfer only</li>
+                <li><i class="fas fa-check-circle text-success me-2"></i>Original invoice is required for all returns
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="col-lg-4">
+        <div class="card shadow sticky-top" style="top: 20px;">
+          <div class="card-header"><i class="fas fa-receipt me-2"></i>Price Details</div>
+          <div class="card-body price-details" id="price-details">
+            <div><span>Price (1 item)</span><span id="total-price">₹0</span></div>
+            <div><span>Delivery Charges</span><span id="delivery-charges">FREE</span></div>
+            <div><span>Protection Fee</span><span id="total-protect">₹0</span></div>
+            <div><span>Taxes</span><span id="taxes">₹0</span></div>
+            <div><span>GST (18%)</span><span id="gst-amount">₹0</span></div>
+            <hr />
+            <div class="summary"><span>Total Payable</span><span id="total-payable">₹0</span></div>
+            <div class="mt-3 text-success" id="savings">
+              <i class="fas fa-tag me-2"></i>Your Savings: ₹0
+            </div>
+            <div class="mt-3 small text-muted">
+              <i class="fas fa-lock me-2"></i>Secure Payment
+            </div>
+          </div>
+          <div class="p-3 bg-light small">
+            <div class="mb-2"><i class="fas fa-shield-alt text-success me-2"></i>Safe and Secure Payments</div>
+            <div class="mb-2"><i class="fas fa-undo text-success me-2"></i>Easy Returns & Refunds</div>
+            <div><i class="fas fa-check-circle text-success me-2"></i>100% Authentic Products</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========= STATE =========
+    let orderItems = [];
+    let totalPayableAmount = 0;
+    let addressSaved = false;
+    let currentPaymentMethod = "";
+    let upiVerified = false;
+
+    // ========= HELPERS =========
+    const asNumber = (val) => {
+      if (typeof val === "number") return val;
+      if (!val) return 0;
+      return parseFloat(val.toString().replace(/[₹,\s]/g, "")) || 0;
+    };
+
+    // ========= INITIALIZATION =========
+    function initializePage() {
+      // Load from localStorage
+      orderItems = JSON.parse(localStorage.getItem("cart")) || [];
+
+      console.log("Loaded order items:", orderItems);
+
+      if (orderItems.length === 0) {
+        const fallbackItems = JSON.parse(localStorage.getItem("billingCart")) || [];
+        if (fallbackItems.length > 0) {
+          orderItems = fallbackItems;
+          localStorage.setItem("cart", JSON.stringify(orderItems));
+          localStorage.removeItem("billingCart");
+        }
+      }
+
+      // Ensure all items have required fields
+      orderItems = orderItems.map(item => ({
+        id: item.id || Date.now(),
+        name: item.name || "Unknown Product",
+        specs: item.specs || item.size || "",
+        price: asNumber(item.price),
+        quantity: item.quantity || 1,
+        protectFee: asNumber(item.protectFee) || 69 * (item.quantity || 1),
+        image: item.image || "https://via.placeholder.com/80"
+      }));
+
+      renderOrderItems();
+    }
+
+    // ========= RENDER ITEMS =========
+    function renderOrderItems() {
+      const container = document.getElementById('order-items-container');
+      container.innerHTML = '';
+
+      if (orderItems.length === 0) {
+        container.innerHTML = '<div class="alert alert-info">No items in your order</div>';
+        updatePriceDetails();
+        return;
+      }
+
+      orderItems.forEach(item => {
+        const price = asNumber(item.price);
+        const qty = item.quantity || 1;
+        const protectFeePerItem = asNumber(item.protectFee) / qty;
+        const subtotal = price * qty;
+        const totalProtectFee = protectFeePerItem * qty;
+
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'd-flex align-items-start mb-3 border-bottom pb-3';
+        itemDiv.setAttribute('data-id', item.id);
+
+        const img = document.createElement('img');
+        img.src = item.image || "https://via.placeholder.com/80";
+        img.width = 80;
+        img.height = 80;
+        img.className = 'rounded me-3 object-fit-cover';
+        img.alt = item.name;
+
+        const detailsDiv = document.createElement('div');
+        detailsDiv.className = 'flex-grow-1';
+        detailsDiv.innerHTML = `
+          <strong>${item.name}</strong><br>
+          <small class="text-muted">${item.specs || ''}</small>
+          <div class="mt-2">
+            <span>Price: ₹${price.toFixed(2)}</span> <span class="ms-2">Qty: ${qty}</span>
+          </div>
+          <div class="mt-1 small text-muted">
+            Protection Fee: ₹${protectFeePerItem.toFixed(2)} × ${qty} = ₹${totalProtectFee.toFixed(2)}
+          </div>
+          <div class="mt-1 fw-semibold">
+            Line Total: ₹${(subtotal + totalProtectFee).toFixed(2)}
+          </div>
+        `;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'btn btn-outline-danger btn-sm ms-3';
+        removeBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+        removeBtn.onclick = () => { removeItem(item.id); };
+
+        itemDiv.appendChild(img);
+        itemDiv.appendChild(detailsDiv);
+        itemDiv.appendChild(removeBtn);
+        container.appendChild(itemDiv);
+      });
+
+      updatePriceDetails();
+    }
+
+    // ========= REMOVE ITEM =========
+    function removeItem(id) {
+      const index = orderItems.findIndex(item => item.id === id);
+
+      if (index !== -1) {
+        orderItems.splice(index, 1);
+        localStorage.setItem("billingCart", JSON.stringify(orderItems));
+        renderOrderItems();
+      }
+    }
+
+    // ========= TOTALS =========
+    function updatePriceDetails() {
+      const totalPrice = orderItems.reduce((sum, item) => sum + (asNumber(item.price) * (item.quantity || 1)), 0);
+      const gstAmount = totalPrice * 0.18; // 18% GST
+      const totalProtect = orderItems.reduce((sum, item) => sum + asNumber(item.protectFee || 69), 0);
+      totalPayableAmount = totalPrice + gstAmount + totalProtect;
+
+      document.getElementById('total-price').innerText = `₹${totalPrice.toFixed(2)}`;
+      document.getElementById('gst-amount').innerText = `₹${gstAmount.toFixed(2)}`;
+      document.getElementById('total-protect').innerText = `₹${totalProtect.toFixed(2)}`;
+      document.getElementById('total-payable').innerText = `₹${totalPayableAmount.toFixed(2)}`;
+
+
+      document.querySelectorAll('[id*="pay-"]').forEach(el => {
+        if (el.id.includes('amount')) {
+          el.innerText = totalPayableAmount.toFixed(2);
+        }
+      });
+
+      localStorage.setItem("totalPayableAmount", totalPayableAmount);
+
+      let totalSavings = 0;
+      orderItems.forEach(item => {
+        if (item.basePrice && item.discountPercent) {
+          const base = asNumber(item.basePrice);
+          const original = Math.round(base / (1 - (item.discountPercent / 100)));
+          totalSavings += (original - base) * (item.quantity || 1);
+        }
+      });
+
+      document.getElementById('savings').innerHTML = totalSavings > 0
+        ? `<i class="fas fa-tag me-2"></i>Your Savings: ₹${totalSavings.toFixed(2)}`
+        : '<i class="fas fa-tag me-2"></i>Your Savings: ₹0';
+    }
+
+    // ========= RESET ORDER STATE =========
+    function resetOrderState() {
+      orderItems = [];
+      totalPayableAmount = 0;
+      localStorage.removeItem("cart");
+      localStorage.removeItem("totalPayableAmount");
+      renderOrderItems();
+      updatePriceDetails();
+      document.getElementById('payment-section').classList.add('d-none');
+      currentPaymentMethod = "";
+      upiVerified = false;
+      document.querySelectorAll('.payment-method').forEach(div => {
+        div.classList.remove('active');
+      });
+      document.querySelectorAll('.payment-detail').forEach(el => {
+        el.style.display = 'none';
+      });
+      document.getElementById('name').value = '';
+      document.getElementById('phone').value = '';
+      document.getElementById('pincode').value = '';
+      document.getElementById('city').value = '';
+      document.getElementById('state').value = '';
+      document.getElementById('address').value = '';
+      addressSaved = false;
+    }
+
+    // ========= ADDRESS =========
+    function saveAddress() {
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const pincode = document.getElementById('pincode').value.trim();
+      const city = document.getElementById('city').value.trim();
+      const state = document.getElementById('state').value.trim();
+      const address = document.getElementById('address').value.trim();
+
+      if (!name || !phone || !pincode || !city || !state || !address) {
+        alert("Please fill in all address fields.");
+        return;
+      }
+
+      if (phone.length !== 10 || isNaN(phone)) {
+        alert("Please enter a valid 10-digit phone number.");
+        return;
+      }
+
+      if (pincode.length !== 6 || isNaN(pincode)) {
+        alert("Please enter a valid 6-digit pincode.");
+        return;
+      }
+
+      addressSaved = true;
+      alert("Address saved successfully!");
+    }
+
+    // ========= PAYMENT =========
+    function continueToPayment() {
+      if (orderItems.length === 0) {
+        alert("Please add items to your order before proceeding to payment.");
+        return;
+      }
+
+      if (!addressSaved) {
+        alert("Please save your delivery address before proceeding to payment.");
+        document.getElementById('address-section').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+
+      document.getElementById('payment-section').classList.remove('d-none');
+      document.getElementById('payment-section').scrollIntoView({ behavior: 'smooth' });
+      selectPaymentMethod('upi');
+    }
+
+    function selectPaymentMethod(method, event) {
+      currentPaymentMethod = method;
+      document.querySelectorAll('.payment-method').forEach(div => {
+        div.classList.remove('border-primary');
+        div.classList.remove('active');
+      });
+      if (event && event.currentTarget) {
+        event.currentTarget.classList.add('border-primary');
+        event.currentTarget.classList.add('active');
+      }
+
+      document.querySelectorAll('.payment-detail').forEach(el => {
+        el.style.display = 'none';
+      });
+      document.getElementById(`${method}-details`).style.display = 'block';
+    }
+
+    function switchCardTab(btn, tabId) {
+      document.querySelectorAll('.btn-group .btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.card-tab').forEach(tab => tab.classList.add('d-none'));
+      document.getElementById(tabId).classList.remove('d-none');
+    }
+
+    function togglePolicy() {
+      const content = document.getElementById("policy");
+      const btn = event.currentTarget;
+      if (content.style.display === "block") {
+        content.style.display = "none";
+        btn.innerHTML = '<i class="fas fa-info-circle"></i> View Replacement & Refund Policy';
+      } else {
+        content.style.display = "block";
+        btn.innerHTML = '<i class="fas fa-times-circle"></i> Hide Policy';
+      }
+    }
+
+    function verifyUPI() {
+      const upiId = document.getElementById('upiId').value.trim();
+      if (!upiId) {
+        alert("Please enter your UPI ID to verify.");
+        return;
+      }
+
+      const upiRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9]+$/;
+      if (!upiRegex.test(upiId)) {
+        alert("Please enter a valid UPI ID (e.g., name@oksbi, 1234567890@paytm)");
+        return;
+      }
+
+      setTimeout(() => {
+        alert(`UPI ID ${upiId} verified successfully!`);
+        upiVerified = true;
+      }, 1000);
+    }
+
+    function payNow() {
+      if (orderItems.length === 0) {
+        alert("Your order is empty. Please add items to proceed.");
+        return;
+      }
+
+      if (!addressSaved) {
+        alert("Please save your delivery address before placing the order.");
+        document.getElementById('address-section').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+
+      switch (currentPaymentMethod) {
+        case 'upi':
+          const upiId = document.getElementById('upiId').value.trim();
+          if (!upiId) {
+            alert("Please enter your UPI ID to proceed with payment.");
+            return;
+          }
+          if (!upiVerified) {
+            alert("Please verify your UPI ID first.");
+            return;
+          }
+          break;
+
+        case 'card':
+          break;
+
+        case 'net':
+          const bank = document.getElementById('bank-select').value;
+          if (!bank) {
+            alert("Please select your bank to proceed with payment.");
+            return;
+          }
+          break;
+
+        case 'cod':
+          if (!document.getElementById('codTerms').checked) {
+            alert("Please agree to the Cash on Delivery terms to place your order.");
+            return;
+          }
+          break;
+
+        default:
+          alert("Please select a payment method to proceed.");
+          return;
+      }
+
+      const customer = {
+        name: document.getElementById('name').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        pincode: document.getElementById('pincode').value.trim(),
+        city: document.getElementById('city').value.trim(),
+        state: document.getElementById('state').value.trim(),
+        address: document.getElementById('address').value.trim()
+      };
+
+      fetch("http://127.0.0.1:5000/place-order", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          customer: customer,
+          items: orderItems.map(item => ({
+            product_name: item.name,
+            specs: item.specs || "",
+            price: asNumber(item.price),
+            quantity: item.quantity || 1,
+            protection_fee: asNumber(item.protectFee) || 0,
+            image: item.image || ""
+          })),
+          total: totalPayableAmount,
+          paymentMethod: currentPaymentMethod
+        })
+      })
+        .then(response => {
+          if (!response.ok) {
+            return response.json().then(err => {
+              throw new Error(err.error || 'Order failed');
+            });
+          }
+          return response.json();
+        })
+        .then(data => {
+          console.log("Order success:", data);
+          generateInvoicePDF(data.orderId);
+          alert(`Order #${data.orderId} placed successfully!`);
+          resetOrderState();
+        })
+        .catch(error => {
+          console.error('Order error:', error);
+          alert('Order failed: ' + error.message);
+        });
+    }
+
+    function generateInvoicePDF(orderId = Math.floor(100000 + Math.random() * 900000)) {
+      if (orderItems.length === 0) {
+        alert("No items to generate invoice for.");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      const name = document.getElementById('name').value || 'Not provided';
+      const phone = document.getElementById('phone').value || 'Not provided';
+      const address = document.getElementById('address').value || 'Not provided';
+      const city = document.getElementById('city').value || '';
+      const pincode = document.getElementById('pincode').value || '';
+      const state = document.getElementById('state').value || '';
+
+      let y = 10;
+
+      // Header
+      doc.setFontSize(14);
+      doc.text("Electronic Store Invoice", 90, y);
+      y += 6;
+
+      doc.setFontSize(10);
+      doc.text(`Invoice No: ${orderId}`, 14, y);
+      doc.text(`Date: ${new Date().toLocaleDateString()}`, 150, y);
+      y += 6;
+
+      doc.text("Registered Office:", 14, y);
+      y += 5;
+      doc.text("ELECTONICS STORE PRIVATE LIMITED", 14, y);
+      y += 5;
+      doc.text("Shop No. 18 & 19, 4/3574, Padar Sheri, Mandvi,", 14, y);
+      y += 5;
+      doc.text("New Delhi, New Delhi, Delhi - 110002", 14, y);
+      y += 5;
+      doc.text("CIN: U51909DL2012PTC054800", 14, y);
+      y += 5;
+      doc.text("GSTIN: 07AADCI0648K2ZC", 14, y);
+      y += 6;
+
+      // Buyer Info
+      doc.setFont(undefined, 'bold');
+      doc.text("Billing Address:", 14, y);
+      doc.text("Shipping Address:", 110, y);
+      doc.setFont(undefined, 'normal');
+      y += 5;
+
+      doc.text(`${name}`, 14, y);
+      doc.text(`${name}`, 110, y);
+      y += 5;
+      doc.text(`${address}`, 14, y);
+      doc.text(`${address}`, 110, y);
+      y += 5;
+      doc.text(`${city}, ${state} - ${pincode}`, 14, y);
+      doc.text(`${city}, ${state} - ${pincode}`, 110, y);
+      y += 6;
+
+      // Payment Method
+      let paymentText = "";
+      switch (currentPaymentMethod) {
+        case 'upi': paymentText = "UPI"; break;
+        case 'card': paymentText = "Credit/Debit Card"; break;
+        case 'net': paymentText = "Net Banking"; break;
+        case 'cod': paymentText = "Cash on Delivery"; break;
+        default: paymentText = "Not Specified";
+      }
+      doc.setFont(undefined, 'bold');
+      doc.text("Payment Method:", 14, y);
+      doc.setFont(undefined, 'normal');
+      doc.text(paymentText, 50, y);
+      y += 8;
+
+      // Table Header
+      doc.setFont(undefined, 'bold');
+      doc.text("Product", 14, y);
+      doc.text("Qty", 70, y);
+      doc.text("Price", 90, y);
+      doc.text("Protect", 110, y);
+      doc.text("GST", 130, y);
+      doc.text("Total", 160, y);
+      y += 5;
+      doc.setFont(undefined, 'normal');
+
+      let subtotal = 0;
+      let protectTotal = 0;
+      let gstTotal = 0;
+      let grandTotal = 0;
+
+      orderItems.forEach(item => {
+        const name = item.name;
+        const qty = item.quantity || 1;
+        const price = asNumber(item.price) * qty;
+        const protect = asNumber(item.protectFee);
+        const gst = price * 0.18;
+        const totalLine = price + protect + gst;
+
+        doc.text(name, 14, y, { maxWidth: 50 });
+        doc.text(`${qty}`, 70, y);
+        doc.text(`₹${price.toFixed(2)}`, 90, y);
+        doc.text(`₹${protect.toFixed(2)}`, 110, y);
+        doc.text(`₹${gst.toFixed(2)}`, 130, y);
+        doc.text(`₹${totalLine.toFixed(2)}`, 160, y);
+
+        subtotal += price;
+        protectTotal += protect;
+        gstTotal += gst;
+        grandTotal += totalLine;
+        y += 7;
+      });
+
+      // Totals Section
+      y += 5;
+      doc.setFont(undefined, 'bold');
+      doc.text("Item Subtotal", 130, y);
+      doc.text(`₹${subtotal.toFixed(2)}`, 160, y);
+      y += 6;
+      doc.text("Protection Fee", 130, y);
+      doc.text(`₹${protectTotal.toFixed(2)}`, 160, y);
+      y += 6;
+      doc.text("GST (18%)", 130, y);
+      doc.text(`₹${gstTotal.toFixed(2)}`, 160, y);
+      y += 6;
+      doc.text("Grand Total", 130, y);
+      doc.text(`₹${grandTotal.toFixed(2)}`, 160, y);
+
+      // Footer
+      y += 10;
+      doc.setFontSize(10);
+      doc.setFont(undefined, 'normal');
+      doc.text("For ELECTONICS STORE PRIVATE LIMITED", 14, y);
+      y += 5;
+      doc.text("Thank you for shopping with us!", 14, y);
+
+      doc.save(`Invoice_${orderId}.pdf`);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      orderItems = JSON.parse(localStorage.getItem("cart")) || [];
+      updatePriceDetails();
+    });
+
+
+
+    // Initial render
+    document.addEventListener("DOMContentLoaded", initializePage);
+  </script>
+</body>
+
+</html>

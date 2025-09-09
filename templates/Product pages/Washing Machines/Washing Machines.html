@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Washing Machines | HomeTech</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(120deg, #4A90E2, #50E3C2);
+      color: #333;
+    }
+
+    header {
+      background: linear-gradient(120deg, #4A90E2, #50E3C2);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    .product-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 25px;
+      padding: 30px 20px;
+    }
+
+    .product-row {
+      background-color: #fff;
+      width: 300px;
+      height: 640px;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s;
+    }
+
+    .product-row:hover {
+      transform: scale(1.02);
+    }
+
+    .product-row img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      background-color: #f0f0f0;
+      padding: 10px;
+    }
+
+    .details {
+      flex: 1;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .details h2 {
+      font-size: 1.1rem;
+      margin-bottom: 5px;
+      color: #333;
+    }
+
+    .details p {
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      color: #444;
+    }
+
+    .description {
+      font-size: 0.85rem;
+      height: 36px;
+      overflow: hidden;
+    }
+
+    .price-rating {
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .price {
+      color: #d32f2f;
+      font-weight: bold;
+    }
+
+    .original-price {
+      text-decoration: line-through;
+      color: #888;
+      margin-left: 10px;
+    }
+
+    .discount {
+      color: green;
+      margin-left: 10px;
+      font-weight: bold;
+    }
+
+    .rating {
+      color: #ffc107;
+    }
+
+    .stock.in-stock {
+      color: green;
+    }
+
+    .stock.low-stock {
+      color: orange;
+    }
+
+    .stock.out-of-stock {
+      color: red;
+    }
+
+    .delivery {
+      font-style: italic;
+      color: #666;
+    }
+
+    .info-link a {
+      font-size: 0.85rem;
+      color: #0066cc;
+      text-decoration: underline;
+    }
+
+    .storage-option {
+      padding: 6px;
+      font-size: 0.85rem;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      margin: 8px 0;
+    }
+
+    .row-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .row-buttons button {
+      flex: 1;
+      padding: 8px 0;
+      font-size: 0.9rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .buy {
+      background-color: #0984e3;
+      color: white;
+    }
+
+    .cart {
+      background-color: #2ecc71;
+      color: white;
+    }
+
+    .buy:disabled,
+    .cart:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+
+    footer {
+      background-color: #0a3d62;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 50px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Electronic Essentials</h1>
+    <p>Accessorize Your Life</p>
+
+    <!-- 🔹 Back Button -->
+    <div onclick="window.location.href='/homepage'"
+      style="position: absolute; top: 20px; left: 30px; font-size: 16px; display: flex; align-items: center; color: white; cursor: pointer;">
+      <img src="https://img.icons8.com/ios-filled/50/ffffff/back.png" width="24" />
+      <span style="margin-left: 5px;">Back</span>
+    </div>
+
+    <!-- 🔹 Logout Dropdown -->
+    <div class="dropdown" style="position:absolute; top:20px; right:30px;">
+      <button class="btn btn-outline-light dropdown-toggle px-3 py-2 rounded-pill shadow-sm" type="button"
+        id="logoutMenu" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-person-circle me-2"></i> Account
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end fade shadow border-0 rounded-3" aria-labelledby="logoutMenu">
+        <li>
+          <a class="dropdown-item d-flex align-items-center text-danger fw-semibold" href="/logout">
+            <i class="bi bi-box-arrow-right me-2"></i> Logout
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 🔹 Floating Cart Button -->
+    <button onclick="window.location.href='/cart'"
+      class="btn btn-primary position-fixed bottom-0 end-0 m-4 px-4 py-2 rounded-pill shadow-lg d-flex align-items-center gap-2 cart-btn-animate">
+      <i class="bi bi-cart-fill fs-5"></i>
+      <span>Cart</span>
+      <span id="cartCount" class="badge bg-light text-dark ms-2">0</span>
+    </button>
+  </header>
+
+  <!-- Bootstrap + Icons (required for dropdown + cart icon) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+  <script>
+    // 🔹 Cart Counter Logic (reads from localStorage)
+    function updateCartCount() {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      document.getElementById("cartCount").textContent = cart.length;
+    }
+
+    // Run on page load
+    updateCartCount();
+  </script>
+  </header>
+
+
+  <h1>Top Washing Machines</h1>
+  <p>Compare top brands and latest features</p>
+  </header>
+
+  <main class="product-list">
+
+    <!-- LG Fully Automatic -->
+    <section class="product-row">
+      <img src="{{ url_for('static', filename='images/lg full.jpg') }}" alt="LG Fully Automatic" />
+      <div class="details">
+        <h2>LG 8 kg Fully Automatic</h2>
+        <p>Front Load, Smart Inverter, 5-Star Energy Rating</p>
+        <p class="description">LG's fully automatic washing machine is energy-efficient and packed with features like
+          smart motion and turbo drum for tough stains.</p>
+        <div class="price-rating">
+          <span class="price">₹34,490</span>
+          <span class="original-price">₹50,490</span>
+          <span class="discount">(19% OFF)</span><br />
+          <span class="rating">★★★★☆ (4.5)</span><br />
+          <p><a href="https://www.amazon.in/LG-Technology-Fully-Automatic-Washing-FHB1208Z4M/dp/B0DD45WVCM/ref"
+              target="_blank">More Info </a></p>
+          <span class="stock in-stock">In Stock</span><br />
+          <span class="delivery">Delivery by July 10, 2025</span>
+        </div>
+        <div class="row-buttons">
+          <button class="buy">Buy Now</button>
+          <button class="cart">Add to Cart</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Whirlpool Semi-Automatic -->
+    <section class="product-row">
+      <img src="{{ url_for('static', filename='images/whirlpool.jpg') }}" alt="Whirlpool Semi-Automatic" />
+      <div class="details">
+        <h2>Whirlpool 8.5kg Semi-Automatic</h2>
+        <p>Top Load, 3 Wash Programs, TurboDry Technology</p>
+        <p class="description">Perfect for large families, this semi-automatic machine offers powerful wash action with
+          low water and energy consumption.</p>
+        <div class="price-rating">
+          <span class="price">₹14,760</span>
+          <span class="original-price">₹17,450</span>
+          <span class="discount">(16% OFF)</span><br />
+          <span class="rating">★★★★☆ (4.2)</span><br />
+          <p><a href="https://www.amazon.in/Whirlpool-8-5-ACE-WINE-DAZZLE/dp/B07WD8SLD5/ref" target="_blank">More Info
+            </a></p>
+          <span class="stock low-stock">Only 3 left</span><br />
+          <span class="delivery">Delivery by July 12, 2025</span>
+        </div>
+        <div class="row-buttons">
+          <button class="buy">Buy Now</button>
+          <button class="cart">Add to Cart</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bosch Front Load -->
+    <section class="product-row">
+      <img src="{{ url_for('static', filename='images/bosch.jpg') }}" alt="Bosch Washing Machine" />
+      <div class="details">
+        <h2>Bosch 8kg Front Load</h2>
+        <p>Fully Automatic, EcoSilence Drive, 5-Star Rated</p>
+        <p class="description">Bosch delivers premium build quality and silent operation with features like ActiveWater
+          and Anti-Vibration design.</p>
+        <div class="price-rating">
+          <span class="price">₹35,490</span>
+          <span class="original-price">₹59,990</span>
+          <span class="discount">(17% OFF)</span><br />
+          <span class="rating">★★★★★ (4.7)</span><br />
+          <p><a href="https://www.amazon.in/Bosch-Fully-Automatic-Loading-Washing-WAJ2826CIN/dp/B0D471B2MS/ref"
+              target="_blank">More Info </a></p>
+          <span class="stock in-stock">In Stock</span><br />
+          <span class="delivery">Delivery by July 13, 2025</span>
+        </div>
+        <div class="row-buttons">
+          <button class="buy">Buy Now</button>
+          <button class="cart">Add to Cart</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Samsung EcoBubble -->
+    <section class="product-row">
+      <img src="{{ url_for('static', filename='images/samsung.jpg') }}" alt="Samsung Washing Machine" />
+      <div class="details">
+        <h2>Samsung 8kg EcoBubble</h2>
+        <p>Fully Automatic Front Load, Digital Inverter, Hygiene Steam</p>
+        <p class="description">Samsung's EcoBubble ensures effective cleaning even in cold water with gentle fabric care
+          and energy savings.</p>
+        <div class="price-rating">
+          <span class="price">₹19,490</span>
+          <span class="original-price">₹27,000</span>
+          <span class="discount">(13% OFF)</span><br />
+          <span class="rating">★★★★☆ (4.4)</span><br />
+          <p><a
+              href="https://www.amazon.in/Samsung-Fully-Automatic-Ecobubble-WA80BG4441BGTL-Technology/dp/B0B8NK5HTH/ref"
+              target="_blank">More Info </a></p>
+          <span class="stock in-stock">In Stock</span><br />
+          <span class="delivery">Delivery by July 11, 2025</span>
+        </div>
+        <div class="row-buttons">
+          <button class="buy">Buy Now</button>
+          <button class="cart">Add to Cart</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- IFB Aqua Energie -->
+    <section class="product-row">
+      <img src="{{ url_for('static', filename='images/ifb.jpg') }}" alt="IFB Aqua Energie" />
+      <div class="details">
+        <h2>IFB 6.5kg Aqua Energie</h2>
+        <p>Front Load, CradleWash, 4-Year Warranty</p>
+        <p class="description">Designed for Indian water conditions, IFB's Aqua Energie feature helps dissolve detergent
+          better for cleaner washes.</p>
+        <div class="price-rating">
+          <span class="price">₹27,990</span>
+          <span class="original-price">₹35,990</span>
+          <span class="discount">(15% OFF)</span><br />
+          <span class="rating">★★★★☆ (4.4)</span><br />
+          <p><a href="https://www.amazon.in/IFB-Automatic-ELENA-GXN-6510/dp/B0DFLWL16S/ref" target="_blank">More Info
+            </a></p>
+          <span class="stock low-stock">Only 2 left</span><br />
+          <span class="delivery">Delivery by July 14, 2025</span>
+        </div>
+        <div class="row-buttons">
+          <button class="buy">Buy Now</button>
+          <button class="cart">Add to Cart</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panasonic Top Load -->
+    <section class="product-row">
+      <img src="{{ url_for('static', filename='images/panasonic.jpg') }}" alt="Panasonic Washing Machine" />
+      <div class="details">
+        <h2>Panasonic 7kg Top Load</h2>
+        <p>Fully Automatic, Aqua Beat, Stainless Steel Drum</p>
+        <p class="description">Panasonic's powerful washing technology and gentle fabric protection make it ideal for
+          everyday use.</p>
+        <div class="price-rating">
+          <span class="price">₹15,490</span>
+          <span class="original-price">₹21,900</span>
+          <span class="discount">(14% OFF)</span><br />
+          <span class="rating">★★★☆☆ (3.9)</span><br />
+          <p><a
+              href="https://www.amazon.in/Panasonic-Fully-Automatic-NA-F70LF4CRB-Technology-Antibacterial/dp/B0DSZRD6C5/ref"
+              target="_blank">More Info </a></p>
+          <span class="stock in-stock">In Stock</span><br />
+          <span class="delivery">Delivery by July 12, 2025</span>
+        </div>
+        <div class="row-buttons">
+          <button class="buy">Buy Now</button>
+          <button class="cart">Add to Cart</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Haier Direct Motion -->
+    <section class="product-row">
+      <img src="{{ url_for('static', filename='images/haier.jpg') }}" alt="Haier Washing Machine" />
+      <div class="details">
+        <h2>Haier 7kg Direct Motion</h2>
+        <p>Inverter Motor, Anti-Bacterial Technology, Front Load</p>
+        <p class="description">Haier's low-noise direct motion motor and advanced wash programs deliver a superior
+          cleaning experience.</p>
+        <div class="price-rating">
+          <span class="price">₹8,990</span>
+          <span class="original-price">₹15,500</span>
+          <span class="discount">(13% OFF)</span><br />
+          <span class="rating">★★★★☆ (4.5)</span><br />
+          <p><a href="https://www.amazon.in/Haier-Semi-Automatic-Loading-Washing-HTW70-1187BTN/dp/B0C8BDB9WZ/ref"
+              target="_blank">More Info </a></p>
+          <span class="stock in-stock">In Stock</span><br />
+          <span class="delivery">Delivery by July 15, 2025</span>
+        </div>
+        <div class="row-buttons">
+          <button class="buy">Buy Now</button>
+          <button class="cart">Add to Cart</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Godrej EcoSilence -->
+    <section class="product-row">
+      <img src="{{ url_for('static', filename='images/godrej.jpg') }}" alt="Godrej Washing Machine" />
+      <div class="details">
+        <h2>Godrej 7kg EcoSilence</h2>
+        <p>Top Load, 5-Star Rated, I-Wash Technology</p>
+        <p class="description">Compact and efficient, this Godrej washing machine includes advanced i-Wash for optimal
+          soaking and washing performance.</p>
+        <div class="price-rating">
+          <span class="price">₹14090</span>
+          <span class="original-price">₹27,000</span>
+          <span class="discount">(18% OFF)</span><br />
+          <span class="rating">★★★☆☆ (3.8)</span><br />
+          <p><a href="https://www.amazon.in/Godrej-Fully-Automatic-WTEON-FDTN-GPGR/dp/B0D62DRL4C/ref"
+              target="_blank">More Info </a></p>
+          <span class="stock low-stock">Only 1 left</span><br />
+          <span class="delivery">Delivery by July 16, 2025</span>
+        </div>
+
+        <div class="row-buttons">
+          <button class="buy">Buy Now</button>
+          <button class="cart">Add to Cart</button>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+
+  <footer>
+    <p>&copy; 2025 HomeTech | All rights reserved.</p>
+  </footer>
+  <script>
+    // Initialize cart count from localStorage
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    updateCartCount();
+
+    // Add click event to all "Add to Cart" buttons
+    const cartButtons = document.querySelectorAll(".cart");
+
+    cartButtons.forEach(button => {
+      button.addEventListener("click", function () {
+        const productCard = this.closest(".product-row");
+        const productName = productCard.querySelector("h2").textContent;
+        const productPrice = productCard.querySelector(".price").textContent;
+        const productImage = productCard.querySelector("img").src;
+
+        const colorSelect = productCard.querySelector(".color-option");
+        const selectedOption = colorSelect ? colorSelect.value : "";
+
+        if (selectedOption === "Select Color") {
+          alert("Please select a color before adding to cart.");
+          return;
+        }
+
+        const numericPrice = Number(productPrice.replace(/[^0-9.]/g, ""));
+        const product = {
+          name: productName,
+          price: numericPrice,
+          image: productImage,
+          quantity: 1,
+          specs: selectedOption,
+          protectFee: 69,
+          discountPercent: 0
+        };
+
+        const exists = cart.find(item => item.name === product.name && item.specs === product.specs);
+        if (exists) {
+          alert("This item is already in your cart.");
+          return;
+        }
+
+        cart.push(product);
+        localStorage.setItem("cart", JSON.stringify(cart));
+        updateCartCount();
+        alert(`${productName} added to cart!`);
+      });
+    });
+
+    // ✅ FIXED ID
+    function updateCartCount() {
+      const countSpan = document.getElementById("cartCount");
+      if (countSpan) countSpan.textContent = cart.length;
+    }
+
+    // ✅ Go to cart
+    function goToProduct(productName) {
+      if (productName === 'cart') {
+        window.location.href = "/cart";
+      } else {
+        window.location.href = `/${productName}`;
+      }
+    }
+
+    // Buy now buttons
+    document.querySelectorAll(".buy").forEach(button => {
+      button.addEventListener("click", function () {
+        const productCard = this.closest(".product-row");
+        const productName = productCard.querySelector("h2").textContent;
+        const productPrice = productCard.querySelector(".price").textContent;
+        const productImage = productCard.querySelector("img").src;
+        const colorSelect = productCard.querySelector(".color-option");
+        const selectedOption = colorSelect ? colorSelect.value : "";
+
+        if (selectedOption === "Select Color") {
+          alert("Please select a color before buying.");
+          return;
+        }
+
+        const numericPrice = Number(productPrice.replace(/[^0-9.]/g, ""));
+        const product = {
+          name: productName,
+          price: numericPrice,
+          image: productImage,
+          quantity: 1,
+          specs: selectedOption,
+          protectFee: 69,
+          discountPercent: 0
+        };
+
+        // Save to localStorage for billing
+        localStorage.setItem("billingCart", JSON.stringify([product]));
+
+        // Redirect
+        window.location.href = "/billing";
+      });
+    });
+  </script>
+
+</body>
+
+</html>

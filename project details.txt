@@ -1,0 +1,76 @@
+project1_mvc/
+├── app.py
+├── models/
+│   └── users.py
+├── api/
+│   └── users_api.py
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       └── main.js
+├── templates/
+│   ├── index.html
+│   └── dashboards/
+│       ├── admin.html
+│       ├── customer.html
+│       └── ... (others)
+
+
+app.py
+**
+from flask import Flask, render_template
+from api.users_api import users_api
+
+app = Flask(__name__)
+app.register_blueprint(users_api)
+
+@app.route('/')
+def index():
+    return render_template('index.html')
+
+@app.route('/dashboard/<role>')
+def dashboard(role):
+    return render_template(f'dashboards/{role.lower()}.html')
+
+if __name__ == "__main__":
+    app.run(debug=True)
+*******************************************************
+
+user_api
+**
+from flask import Blueprint, jsonify
+from models.users import users
+
+users_api = Blueprint('users_api', __name__)
+
+@users_api.route('/api/users')
+def get_users():
+    return jsonify(users)
+
+*********************************************************
+main.js
+**
+fetch("/api/users")
+  .then(res => res.json())
+  .then(users => {
+    console.log("Fetched Users:", users);
+    // Do login logic here instead of hardcoded values
+  });
+
+*************************************************
+
+users.py
+**
+users = [
+    { "email": "admin@example.com", "password": "admin123", "role": "Admin" },
+    { "email": "distributor@example.com", "password": "dist123", "role": "Distributor" },
+    { "email": "superdist@example.com", "password": "super123", "role": "Super Distributor" },
+    { "email": "manager@example.com", "password": "manager123", "role": "Manager" },
+    { "email": "customer@example.com", "password": "cust123", "role": "Customer" }
+]
++*************************************************
+main.js 
+**
+
+

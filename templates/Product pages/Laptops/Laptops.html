@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Top Laptops | TechWorld</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(120deg, #4A90E2, #50E3C2);
+      color: #333;
+    }
+
+    header {
+      background: linear-gradient(120deg, #4A90E2, #50E3C2);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    footer {
+      background-color: #0a3d62;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 50px;
+    }
+
+    .product-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 25px;
+      padding: 30px 20px;
+    }
+
+    .product-row {
+      background-color: #fff;
+      width: 300px;
+      height: 640px;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s;
+    }
+
+    .product-row:hover {
+      transform: scale(1.02);
+    }
+
+    .product-row img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      background-color: #f0f0f0;
+      padding: 10px;
+    }
+
+    .details {
+      flex: 1;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .details h2 {
+      font-size: 1.1rem;
+      margin-bottom: 5px;
+      color: #333;
+    }
+
+    .details p {
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      color: #444;
+    }
+
+    .description {
+      font-size: 0.85rem;
+      height: 36px;
+      overflow: hidden;
+    }
+
+    .price-rating {
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .price {
+      color: #d32f2f;
+      font-weight: bold;
+    }
+
+    .original-price {
+      text-decoration: line-through;
+      color: #888;
+      margin-left: 10px;
+    }
+
+    .discount {
+      color: green;
+      margin-left: 10px;
+      font-weight: bold;
+    }
+
+    .rating {
+      color: #ffc107;
+    }
+
+    .stock.in-stock {
+      color: green;
+    }
+
+    .stock.low-stock {
+      color: orange;
+    }
+
+    .stock.out-of-stock {
+      color: red;
+    }
+
+    .delivery {
+      font-style: italic;
+      color: #666;
+    }
+
+    .info-link a {
+      font-size: 0.85rem;
+      color: #0066cc;
+      text-decoration: underline;
+    }
+
+    .storage-option {
+      padding: 6px;
+      font-size: 0.85rem;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      margin: 8px 0;
+    }
+
+    .row-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .row-buttons button {
+      flex: 1;
+      padding: 8px 0;
+      font-size: 0.9rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .buy {
+      background-color: #0984e3;
+      color: white;
+    }
+
+    .cart {
+      background-color: #2ecc71;
+      color: white;
+    }
+
+    .buy:disabled,
+    .cart:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Electronic Essentials</h1>
+    <p>Accessorize Your Life</p>
+
+    <!-- 🔹 Back Button -->
+    <div onclick="window.location.href='/homepage'"
+      style="position: absolute; top: 20px; left: 30px; font-size: 16px; display: flex; align-items: center; color: white; cursor: pointer;">
+      <img src="https://img.icons8.com/ios-filled/50/ffffff/back.png" width="24" />
+      <span style="margin-left: 5px;">Back</span>
+    </div>
+
+    <!-- 🔹 Logout Dropdown -->
+    <div class="dropdown" style="position:absolute; top:20px; right:30px;">
+      <button class="btn btn-outline-light dropdown-toggle px-3 py-2 rounded-pill shadow-sm" type="button"
+        id="logoutMenu" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-person-circle me-2"></i> Account
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end fade shadow border-0 rounded-3" aria-labelledby="logoutMenu">
+        <li>
+          <a class="dropdown-item d-flex align-items-center text-danger fw-semibold" href="/logout">
+            <i class="bi bi-box-arrow-right me-2"></i> Logout
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 🔹 Floating Cart Button -->
+    <button onclick="window.location.href='/cart'"
+      class="btn btn-primary position-fixed bottom-0 end-0 m-4 px-4 py-2 rounded-pill shadow-lg d-flex align-items-center gap-2 cart-btn-animate">
+      <i class="bi bi-cart-fill fs-5"></i>
+      <span>Cart</span>
+      <span id="cartCount" class="badge bg-light text-dark ms-2">0</span>
+    </button>
+  </header>
+
+  <!-- Bootstrap + Icons (required for dropdown + cart icon) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+  <script>
+    // 🔹 Cart Counter Logic (reads from localStorage)
+    function updateCartCount() {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      document.getElementById("cartCount").textContent = cart.length;
+    }
+
+    // Run on page load
+    updateCartCount();
+  </script>
+  </header>
+
+  <h1>Featured Laptops</h1>
+  <p>Your one-stop store for powerful machines</p>
+
+  <main class="product-list">
+    <!-- Laptop 1 -->
+    <section class="product-row">
+      <img src="{{ url_for('static', filename='images/Lenovo IdeaPad Slim 5.jpg') }}" alt="Lenovo IdeaPad" />
+      <div class="details">
+        <h2>Lenovo IdeaPad Slim 5</h2>
+        <p>Intel Core i5, 16GB RAM, 512GB SSD, 15.6&quot; FHD Display</p>
+        <p class="description">The Lenovo IdeaPad Slim 5 offers a sleek aluminum design, rapid performance with 11th Gen
+          Intel processors, and long battery life.</p>
+        <div class="price-rating">
+          <span class="price">₹52,999</span>
+          <span class="original-price">₹62,999</span>
+          <span class="discount">(16% OFF)</span><br />
+          <span class="rating">★★★★☆ (4.2)</span><br />
+          <span class="stock in-stock">In Stock</span><br />
+          <span class="delivery">Delivery by July 9, 2025</span>
+        </div>
+        <p class="info-link">
+          <a href="https://www.amazon.in/Lenovo-IdeaPad-Fingerprint-Graphite-82FGO1H9IN/dp/B09M423NVT"
+            target="_blank">More Info</a>
+        </p>
+        <select class="storage-option">
+          <option>Select Storage</option>
+          <option>256GB SSD</option>
+          <option>512GB SSD</option>
+          <option>1TB SSD</option>
+        </select>
+        <div class="row-buttons">
+          <button class="buy">Buy Now</button>
+          <button class="cart">Add to Cart</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Laptop 2 -->
+    <section class="product-row">
+      <img src="{{ url_for('static', filename='images/Dell Inspiron 15.webp') }}" alt="Dell Inspiron" />
+      <div class="details">
+        <h2>Dell Inspiron 15</h2>
+        <p>AMD Ryzen 5, 8GB RAM, 512GB SSD, Windows 11</p>
+        <p class="description">Dell Inspiron 15 is a reliable laptop for everyday computing. Smooth performance and
+          excellent build quality.</p>
+        <div class="price-rating">
+          <span class="price">₹47,490</span>
+          <span class="original-price">₹56,990</span>
+          <span class="discount">(17% OFF)</span><br />
+          <span class="rating">★★★★☆ (4.0)</span><br />
+          <span class="stock in-stock">In Stock</span><br />
+          <span class="delivery">Delivery by July 9, 2025</span>
+        </div>
+        <p class="info-link">
+          <a href="https://www.amazon.in/Dell-Inspiron-Processor-Graphics-Light-1-24kg/dp/B0CQT7S33K/ref=dp_prsubs_d_sccl_3/258-4602973-2274905?pd_rd_w=cVwsW&content-id=amzn1.sym.e3e6168d-6955-4d62-a43f-66ec1ec8e5e5&pf_rd_p=e3e6168d-6955-4d62-a43f-66ec1ec8e5e5&pf_rd_r=9GXJ7PYQQ4JG2BK72Z93&pd_rd_wg=TGrOv&pd_rd_r=373b2833-2a12-4a75-8ddf-979b0098df58&pd_rd_i=B0CQT7S33K&psc=1"
+            target="_blank">More Info</a>
+        </p>
+        <select class="storage-option">
+          <option>Select Storage</option>
+          <option>256GB SSD</option>
+          <option>512GB SSD</option>
+          <option>1TB SSD</option>
+        </select>
+        <div class="row-buttons">
+          <button class="buy">Buy Now</button>
+          <button class="cart">Add to Cart</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Laptop 3 -->
+    <section class="product-row">
+      <img src="{{ url_for('static', filename='images/HP Pavilion x360.jpg') }}" alt="HP Pavilion x360" />
+      <div class="details">
+        <h2>HP Pavilion x360</h2>
+        <p>Touchscreen, Intel i7, 16GB RAM, 1TB SSD, Convertible</p>
+        <p class="description">Powerful 2-in-1 with touchscreen and flexible design. Great for creatives and
+          multitasking.</p>
+        <div class="price-rating">
+          <span class="price">₹73,990</span>
+          <span class="original-price">₹84,999</span>
+          <span class="discount">(13% OFF)</span><br />
+          <span class="rating">★★★★☆ (4.3)</span><br />
+          <span class="stock low-stock">Only 2 left!</span><br />
+          <span class="delivery">Delivery by July 10, 2025</span>
+        </div>
+        <p class="info-link">
+          <a href="https://www.amazon.in/HP-Pavilion-i5-1335U-Graphics-14-ek1010TU/dp/B0BRT8BRKY" target="_blank">More
+            Info</a>
+        </p>
+        <select class="storage-option">
+          <option>Select Storage</option>
+          <option>512GB SSD</option>
+          <option>1TB SSD</option>
+          <option>2TB SSD</option>
+        </select>
+        <div class="row-buttons">
+          <button class="buy">Buy Now</button>
+          <button class="cart">Add to Cart</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Laptop 4 -->
+    <section class="product-row">
+      <img src="{{ url_for('static', filename='images/Apple MacBook Air M2.jpg') }}" alt="Apple MacBook Air" />
+      <div class="details">
+        <h2>Apple MacBook Air M2</h2>
+        <p>Apple M2 Chip, 8GB Unified Memory, 256GB SSD, macOS</p>
+        <p class="description">The MacBook Air M2 is sleek, ultra-fast, and perfect for Apple users and developers.</p>
+        <div class="price-rating">
+          <span class="price">₹99,900</span>
+          <span class="original-price">₹1,14,900</span>
+          <span class="discount">(13% OFF)</span><br />
+          <span class="rating">★★★★★ (4.8)</span><br />
+          <span class="stock in-stock">In Stock</span><br />
+          <span class="delivery">Delivery by July 11, 2025</span>
+        </div>
+        <p class="info-link">
+          <a href="https://www.amazon.in/2022-Apple-MacBook-Laptop-chip/dp/B0B3C9ZHJZ" target="_blank">More Info</a>
+        </p>
+        <select class="storage-option">
+          <option>Select Storage</option>
+          <option>256GB SSD</option>
+          <option>512GB SSD</option>
+          <option>1TB SSD</option>
+        </select>
+        <div class="row-buttons">
+          <button class="buy">Buy Now</button>
+          <button class="cart">Add to Cart</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Laptop 5 -->
+    <section class="product-row">
+      <img src="{{ url_for('static', filename='images/Asus ROG Zephyrus G14.jpg') }}" alt="Asus ROG Zephyrus" />
+      <div class="details">
+        <h2>Asus ROG Zephyrus G14</h2>
+        <p>AMD Ryzen 9, 16GB RAM, 1TB SSD, RTX 3060 GPU, 14&quot; QHD</p>
+        <p class="description">Gaming and productivity powerhouse in a compact form factor with high-end GPU and CPU.
+        </p>
+        <div class="price-rating">
+          <span class="price">₹1,29,990</span>
+          <span class="original-price">₹1,49,990</span>
+          <span class="discount">(13% OFF)</span><br />
+          <span class="rating">★★★★☆ (4.6)</span><br />
+          <span class="stock low-stock">Only 1 left in stock!</span><br />
+          <span class="delivery">Delivery by July 11, 2025</span>
+        </div>
+        <p class="info-link">
+          <a href="https://www.amazon.in/ASUS-ROG-Zephyrus-G14-GA403UV-QS085WS/dp/B0D59PYPFX" target="_blank">More
+            Info</a>
+        </p>
+        <select class="storage-option">
+          <option>Select Storage</option>
+          <option>512GB SSD</option>
+          <option>1TB SSD</option>
+          <option>2TB SSD</option>
+        </select>
+        <div class="row-buttons">
+          <button class="buy">Buy Now</button>
+          <button class="cart">Add to Cart</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Laptop 6 -->
+    <section class="product-row">
+      <img src="{{ url_for('static', filename='images/Acer Aspire 7.webp') }}" alt="Acer Aspire 7" />
+      <div class="details">
+        <h2>Acer Aspire 7</h2>
+        <p>Intel Core i5, 8GB RAM, 512GB SSD, GTX 1650, 15.6&quot; FHD</p>
+        <p class="description">Great for students and casual gamers. Solid performance with dedicated graphics at a
+          budget price.</p>
+        <div class="price-rating">
+          <span class="price">₹42,999</span>
+          <span class="original-price">₹52,999</span>
+          <span class="discount">(19% OFF)</span><br />
+          <span class="rating">★★★☆☆ (3.9)</span><br />
+          <span class="stock out-of-stock">Out of Stock</span><br />
+          <span class="delivery">Delivery unavailable</span>
+        </div>
+        <p class="info-link">
+          <a href="https://www.amazon.in/Acer-Windows-Graphics-GeForce-Charcoal/dp/B0B9HJTV3N" target="_blank">More
+            Info</a>
+        </p>
+        <select class="storage-option" disabled>
+          <option>Storage Not Available</option>
+        </select>
+        <div class="row-buttons">
+          <button class="buy" disabled>Buy Now</button>
+          <button class="cart" disabled>Add to Cart</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 TechWorld | All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Initialize cart count from localStorage
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    updateCartCount();
+
+    // Add click event to all "Add to Cart" buttons
+    const cartButtons = document.querySelectorAll(".cart");
+
+    cartButtons.forEach(button => {
+      button.addEventListener("click", function () {
+        const productCard = this.closest(".product-row");
+        const productName = productCard.querySelector("h2").textContent;
+        const productPrice = productCard.querySelector(".price").textContent;
+        const productImage = productCard.querySelector("img").src;
+
+        const colorSelect = productCard.querySelector(".color-option");
+        const selectedOption = colorSelect ? colorSelect.value : "";
+
+        if (selectedOption === "Select Color") {
+          alert("Please select a color before adding to cart.");
+          return;
+        }
+
+        const numericPrice = Number(productPrice.replace(/[^0-9.]/g, ""));
+        const product = {
+          name: productName,
+          price: numericPrice,
+          image: productImage,
+          quantity: 1,
+          specs: selectedOption,
+          protectFee: 69,
+          discountPercent: 0
+        };
+
+        const exists = cart.find(item => item.name === product.name && item.specs === product.specs);
+        if (exists) {
+          alert("This item is already in your cart.");
+          return;
+        }
+
+        cart.push(product);
+        localStorage.setItem("cart", JSON.stringify(cart));
+        updateCartCount();
+        alert(`${productName} added to cart!`);
+      });
+    });
+
+    // ✅ FIXED ID
+    function updateCartCount() {
+      const countSpan = document.getElementById("cartCount");
+      if (countSpan) countSpan.textContent = cart.length;
+    }
+
+    // ✅ Go to cart
+    function goToProduct(productName) {
+      if (productName === 'cart') {
+        window.location.href = "/cart";
+      } else {
+        window.location.href = `/${productName}`;
+      }
+    }
+
+    // Buy now buttons
+    document.querySelectorAll(".buy").forEach(button => {
+      button.addEventListener("click", function () {
+        const productCard = this.closest(".product-row");
+        const productName = productCard.querySelector("h2").textContent;
+        const productPrice = productCard.querySelector(".price").textContent;
+        const productImage = productCard.querySelector("img").src;
+        const colorSelect = productCard.querySelector(".color-option");
+        const selectedOption = colorSelect ? colorSelect.value : "";
+
+        if (selectedOption === "Select Color") {
+          alert("Please select a color before buying.");
+          return;
+        }
+
+        const numericPrice = Number(productPrice.replace(/[^0-9.]/g, ""));
+        const product = {
+          name: productName,
+          price: numericPrice,
+          image: productImage,
+          quantity: 1,
+          specs: selectedOption,
+          protectFee: 69,
+          discountPercent: 0
+        };
+
+        // Save to localStorage for billing
+        localStorage.setItem("billingCart", JSON.stringify([product]));
+
+        // Redirect
+        window.location.href = "/billing";
+      });
+    });
+  </script>
+
+
+</body>
+
+</html>

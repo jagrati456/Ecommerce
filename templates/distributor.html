@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Manager Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(120deg, #4A90E2, #50E3C2);
+      color: #333;
+    }
+
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: #2c3e50;
+      color: white;
+      padding: 30px 20px;
+      position: fixed;
+      top: 60px;
+      bottom: 0;
+      left: 0;
+      overflow-y: auto;
+    }
+
+    .sidebar h2 {
+      font-size: 22px;
+      text-align: center;
+      margin-bottom: 30px;
+      border-bottom: 2px solid #fff;
+      padding-bottom: 10px;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 12px 15px;
+      margin: 10px 0;
+      text-decoration: none;
+      color: white;
+      background: #34495e;
+      border-radius: 8px;
+      transition: background 0.3s;
+    }
+
+    .sidebar a:hover {
+      background: #1abc9c;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: #2c3e50;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 0 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+    }
+
+    .main {
+      flex: 1;
+      margin-left: 240px;
+      padding: 80px 40px 40px;
+    }
+
+    .main>div {
+      margin-bottom: 40px;
+      width: 100%;
+    }
+
+    .section-title {
+      font-size: 26px;
+      font-weight: bold;
+      color: #2c3e50;
+      margin-bottom: 20px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    .filters button,
+    .filters select {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      background: white;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .filters button:hover,
+    .filters select:hover {
+      background: #1abc9c;
+      color: white;
+    }
+
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      margin-bottom: 40px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background: #2980b9;
+      color: white;
+    }
+
+    canvas {
+      display: block;
+      margin: 20px auto;
+      max-width: 600px;
+      height: 300px !important;
+    }
+
+    .management-panel {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .management-panel button {
+      padding: 10px 20px;
+      background: #34495e;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .management-panel button:hover {
+      background: #1abc9c;
+    }
+
+    @media screen and (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        position: relative;
+        width: 100%;
+        top: 0;
+        left: 0;
+        height: auto;
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 100px 20px 20px;
+      }
+
+      canvas {
+        max-width: 100%;
+      }
+    }
+
+    .dropdown-menu.fade {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .dropdown-menu.fade.show {
+      display: block;
+      opacity: 1;
+    }
+
+    .dropdown-item {
+      transition: background 0.2s, transform 0.1s;
+      border-radius: 6px;
+    }
+
+    .dropdown-item:hover {
+      background-color: #f1f3f5;
+      transform: translateX(3px);
+    }
+
+    .table-container {
+      max-height: 300px;
+      /* Set table scroll height */
+      overflow-y: auto;
+      /* Enable vertical scroll */
+      border-radius: 10px;
+      /* Rounded corners */
+    }
+
+    .table-container table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .table-container thead th {
+      position: sticky;
+      /* Keep header fixed */
+      top: 0;
+      background: #2980b9;
+      /* Match your theme */
+      color: white;
+      z-index: 2;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="topbar d-flex justify-content-end p-2">
+    <div class="dropdown">
+      <button class="btn btn-outline-light dropdown-toggle px-3 py-2 rounded-pill shadow-sm" type="button"
+        id="accountMenu" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-person-circle me-2"></i> Account
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end fade shadow border-0 rounded-3" aria-labelledby="accountMenu">
+        <li>
+          <a class="dropdown-item d-flex align-items-center text-danger fw-semibold" href="/logout">
+            <i class="bi bi-box-arrow-right me-2"></i> Logout
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="sidebar">
+      <h2>Distributor Panel</h2>
+      <a href="#reports">📊 Reports</a>
+      <a href="#retail">🏪 Retail Management</a>
+      <a href="#analytics">📈 Analytics</a>
+      <a href="#manage">⚙️ Manage Users</a>
+    </div>
+
+    <div class="main">
+      <!-- Reports -->
+      <div id="reports">
+        <div class="section-title">Retail Reports</div>
+        <div class="filters">
+          <button data-filter="today">Today</button>
+          <button data-filter="yesterday">Yesterday</button>
+          <button data-filter="this_week">This Week</button>
+          <button data-filter="last_week">Last Week</button>
+          <button data-filter="this_month">This Month</button>
+          <button data-filter="last_month">Last Month</button>
+          <button data-filter="custom">Custom Date</button>
+
+          <select id="retailerDropdown">
+            <option>Select Retailer</option>
+          </select>
+          <select id="regionDropdown">
+            <option>Select Region</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sale</th>
+                  <th>Profit</th>
+                  <th>Revenue</th>
+                </tr>
+              </thead>
+              <tbody id="reportTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Retail Management (Action column removed) -->
+        <div id="retail">
+          <div class="section-title">Retail Management</div>
+          <div class="card">
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Retailer</th>
+                    <th>Status</th>
+                    <th>Region</th>
+                  </tr>
+                </thead>
+                <tbody id="retailTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+
+          <!-- Analytics Section -->
+          <div id="analytics">
+            <div class="section-title">Analytics</div>
+            <div class="card">
+              <p>📊 Monthly Sales Overview</p>
+              <canvas id="salesChart"></canvas>
+
+              <p style="margin-top:40px;">🧾 Profit Share by Retailer</p>
+              <canvas id="profitChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Management Panel -->
+          <div id="manage">
+            <div class="section-title">Management Panel</div>
+            <div class="card">
+              <div class="management-panel">
+                <button id="add-user-btn">➕ Add Retailer</button>
+                <button id="edit-user-btn">✏️ Edit Retailer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        let salesChartInstance = null;
+        let profitChartInstance = null;
+        let currentFilter = "this_month";
+
+        // Helper: extract date string (YYYY-MM-DD) from common timestamp formats
+        function extractDateStr(value) {
+          if (!value) return "Unknown";
+          if (typeof value !== "string") value = String(value);
+          if (value.includes("T")) return value.split("T")[0];
+          if (value.includes(" ")) return value.split(" ")[0];
+          if (value.length >= 10) return value.slice(0, 10);
+          return value;
+        }
+
+        // Helper: generate N distinct HSL colors
+        function generateColors(n) {
+          const colors = [];
+          for (let i = 0; i < n; i++) {
+            const hue = Math.round((i * 360) / n);
+            colors.push(`hsl(${hue} 70% 50%)`);
+          }
+          return colors;
+        }
+
+        async function loadDistributorData(filter = null, selectedRetailer = null, selectedRegion = null) {
+          try {
+            // maintain currentFilter
+            if (filter) currentFilter = filter;
+            filter = currentFilter;
+
+            // Fetch retailer data (this endpoint must return an array of rows including at least: name, region, sale, profit, revenue, date_created)
+            const res = await fetch(`/distributor/api/retailers?filter=${encodeURIComponent(filter)}`);
+            if (!res.ok) throw new Error("Failed to fetch retailers");
+            const data = await res.json();
+            if (!Array.isArray(data)) throw new Error("Retailer API returned non-array");
+
+            // Prepare filtered dataset based on dropdowns
+            const filtered = data.filter(r => {
+              const okRetailer = !selectedRetailer || selectedRetailer === "" || r.name === selectedRetailer;
+              const okRegion = !selectedRegion || selectedRegion === "" || r.region === selectedRegion;
+              return okRetailer && okRegion;
+            });
+
+            // Populate report table
+            const reportTable = document.getElementById("reportTableBody");
+            reportTable.innerHTML = filtered.map(r => `
+          <tr>
+            <td>₹${Number(r.sale || 0).toLocaleString()}</td>
+            <td>₹${Number(r.profit || 0).toLocaleString()}</td>
+            <td>₹${Number(r.revenue || 0).toLocaleString()}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="3" style="text-align:center">No records</td></tr>`;
+
+            // Populate dropdowns (preserve selection if already selected)
+            const retailerDropdown = document.getElementById("retailerDropdown");
+            const regionDropdown = document.getElementById("regionDropdown");
+            const retailerNames = [...new Set(data.map(r => r.name).filter(Boolean))];
+            const regions = [...new Set(data.map(r => r.region).filter(Boolean))];
+            const prevRetailer = retailerDropdown.value || "";
+            const prevRegion = regionDropdown.value || "";
+
+            retailerDropdown.innerHTML = `<option value="">Select Retailer</option>` + retailerNames.map(n => `<option value="${n}">${n}</option>`).join("");
+            regionDropdown.innerHTML = `<option value="">Select Region</option>` + regions.map(rr => `<option value="${rr}">${rr}</option>`).join("");
+
+            if (prevRetailer) retailerDropdown.value = prevRetailer;
+            if (prevRegion) regionDropdown.value = prevRegion;
+
+            // ---- Analytics: compute aggregated sales by date from filtered data (frontend aggregation ensures analytics works)
+            // Group by date (YYYY-MM-DD)
+            const dateBuckets = {}; // date -> { total_sales, total_profit, total_revenue }
+            for (const row of filtered) {
+              const dateStr = extractDateStr(row.date_created || row.created_at || row.date || row.dateCreated || "");
+              if (!dateBuckets[dateStr]) dateBuckets[dateStr] = { total_sales: 0, total_profit: 0, total_revenue: 0 };
+              dateBuckets[dateStr].total_sales += Number(row.sale || row.total_sales || 0);
+              dateBuckets[dateStr].total_profit += Number(row.profit || row.total_profit || 0);
+              dateBuckets[dateStr].total_revenue += Number(row.revenue || row.total_revenue || 0);
+            }
+
+            // Sort dates ascending
+            const barLabels = Object.keys(dateBuckets).sort((a, b) => (a > b ? 1 : -1));
+            const barData = barLabels.map(d => dateBuckets[d].total_sales || 0);
+
+            // Profit share by retailer (use filtered data)
+            const profitMap = {}; // name -> profit
+            for (const row of filtered) {
+              const name = row.name || "Unknown";
+              profitMap[name] = (profitMap[name] || 0) + Number(row.profit || row.total_profit || 0);
+            }
+            // Convert to array and sort descending, pick top 8 to keep chart readable
+            const profitEntries = Object.entries(profitMap).map(([name, val]) => ({ name, val }));
+            profitEntries.sort((a, b) => b.val - a.val);
+            const topProfit = profitEntries.slice(0, 8); // top 8
+            const pieLabels = topProfit.map(p => p.name);
+            const pieData = topProfit.map(p => p.val);
+
+            // If no timings/dates are present, fall back to using backend chart-data (attempt)
+            if (barLabels.length === 0) {
+              try {
+                const chartRes = await fetch(`/distributor/api/chart-data?filter=${encodeURIComponent(filter)}`);
+                if (chartRes.ok) {
+                  const chartBackend = await chartRes.json();
+                  if (Array.isArray(chartBackend) && chartBackend.length > 0) {
+                    // Use backend aggregation as fallback
+                    const backendLabels = chartBackend.map(r => extractDateStr(r.date || r.date_created || ""));
+                    const backendBarData = chartBackend.map(r => Number(r.total_sales || 0));
+                    // override
+                    barLabels.splice(0, barLabels.length, ...backendLabels);
+                    barData.splice(0, barData.length, ...backendBarData);
+                  }
+                }
+              } catch (e) {
+                console.warn("Fallback chart-data fetch failed", e);
+              }
+            }
+
+            // Ensure there is at least one label for charts; otherwise show placeholder
+            const finalBarLabels = barLabels.length ? barLabels : ["No data"];
+            const finalBarData = barData.length ? barData : [0];
+            const finalPieLabels = pieLabels.length ? pieLabels : ["No data"];
+            const finalPieData = pieData.length ? pieData : [0];
+
+            // Create/update Sales Chart (bar)
+            const salesCtx = document.getElementById("salesChart").getContext("2d");
+            if (salesChartInstance) {
+              salesChartInstance.data.labels = finalBarLabels;
+              salesChartInstance.data.datasets[0].data = finalBarData;
+              salesChartInstance.update();
+            } else {
+              salesChartInstance = new Chart(salesCtx, {
+                type: "bar",
+                data: {
+                  labels: finalBarLabels,
+                  datasets: [{
+                    label: "Sales (₹)",
+                    data: finalBarData,
+                    backgroundColor: "#3498db"
+                  }]
+                },
+                options: { responsive: true, scales: { y: { beginAtZero: true } }, plugins: { legend: { display: false } } }
+              });
+            }
+
+            // Create/update Profit Pie Chart (profit share by top retailers)
+            const profitCtx = document.getElementById("profitChart").getContext("2d");
+            const colors = generateColors(finalPieLabels.length);
+            if (profitChartInstance) {
+              profitChartInstance.data.labels = finalPieLabels;
+              profitChartInstance.data.datasets[0].data = finalPieData;
+              profitChartInstance.data.datasets[0].backgroundColor = colors;
+              profitChartInstance.update();
+            } else {
+              profitChartInstance = new Chart(profitCtx, {
+                type: "pie",
+                data: { labels: finalPieLabels, datasets: [{ data: finalPieData, backgroundColor: colors }] },
+                options: { responsive: true }
+              });
+            }
+
+            // Populate Retail Management table (Action column removed)
+            const retailTable = document.getElementById("retailTableBody");
+            retailTable.innerHTML = data.length ? data.map(r => `
+          <tr>
+            <td>${r.name || ""}</td>
+            <td>${r.status || "Active"}</td>
+            <td>${r.region || ""}</td>
+          </tr>`).join("") : `<tr><td colspan="3" style="text-align:center">No retailers</td></tr>`;
+
+          } catch (err) {
+            console.error("Error in loadDistributorData:", err);
+            // Show a minimal friendly message in tables and clear charts
+            document.getElementById("reportTableBody").innerHTML = `<tr><td colspan="3" style="text-align:center">Error loading reports</td></tr>`;
+            document.getElementById("retailTableBody").innerHTML = `<tr><td colspan="3" style="text-align:center">Error loading retailers</td></tr>`;
+            if (salesChartInstance) {
+              salesChartInstance.data.labels = ["Error"];
+              salesChartInstance.data.datasets[0].data = [0];
+              salesChartInstance.update();
+            }
+            if (profitChartInstance) {
+              profitChartInstance.data.labels = ["Error"];
+              profitChartInstance.data.datasets[0].data = [0];
+              profitChartInstance.update();
+            }
+          }
+        }
+
+        // DOM ready wiring
+        document.addEventListener("DOMContentLoaded", () => {
+          const retailerDropdown = document.getElementById("retailerDropdown");
+          const regionDropdown = document.getElementById("regionDropdown");
+
+          // Initial load
+          loadDistributorData(currentFilter);
+
+          // Filter buttons
+          document.querySelectorAll("#reports .filters button").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const filter = btn.dataset.filter;
+              if (filter === "custom") {
+                const customDate = prompt("Enter custom date (YYYY-MM-DD):");
+                if (customDate) loadDistributorData(`custom&custom_date=${customDate}`);
+              } else {
+                loadDistributorData(filter);
+              }
+            });
+          });
+
+          // Dropdown changes — keep using the currently selected filter
+          retailerDropdown.addEventListener("change", () => {
+            loadDistributorData(currentFilter, retailerDropdown.value || null, regionDropdown.value || null);
+          });
+          regionDropdown.addEventListener("change", () => {
+            loadDistributorData(currentFilter, retailerDropdown.value || null, regionDropdown.value || null);
+          });
+
+          // Management Panel (unchanged)
+          const addBtn = document.getElementById("add-user-btn");
+          const editBtn = document.getElementById("edit-user-btn");
+
+          async function selectRoleFromDropdown() {
+            return new Promise(resolve => {
+              const modal = document.createElement("div");
+              modal.style = `position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; z-index:1000;`;
+              modal.innerHTML = `
+            <div style="background: white; padding: 30px; border-radius: 12px; width: 300px;">
+              <h3>Select Role</h3>
+              <select id="roleDropdown" style="width:100%; padding:8px; margin-top:15px;">
+                <option value="Retailer">Retailer</option>
+                <option value="Customer">Customer</option>
+              </select>
+              <div style="margin-top:20px; text-align:right;">
+                <button id="confirmRole" style="padding:6px 12px;">OK</button>
+              </div>
+            </div>
+          `;
+              document.body.appendChild(modal);
+              modal.querySelector("#confirmRole").onclick = () => {
+                const role = modal.querySelector("#roleDropdown").value;
+                modal.remove();
+                resolve(role);
+              };
+            });
+          }
+
+          addBtn.addEventListener("click", async () => {
+            const name = prompt("Enter Full Name (optional):") || "";
+            const email = prompt("Enter Email (required):");
+            if (!email) return alert("Email is required");
+            const role = await selectRoleFromDropdown();
+            if (!role) return;
+            const res = await fetch("/distributor/add-user", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name, email, role })
+            });
+            if (res.ok) {
+              alert("User added successfully!");
+              loadDistributorData(currentFilter, retailerDropdown.value || null, regionDropdown.value || null);
+            } else {
+              const err = await res.json().catch(() => ({}));
+              alert(err.message || "Failed to add user");
+            }
+          });
+
+          editBtn.addEventListener("click", async () => {
+            const email = prompt("Enter Email to Edit:");
+            const newRole = await selectRoleFromDropdown();
+            if (!email || !newRole) return;
+            const res = await fetch("/distributor/edit-user", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email, role: newRole })
+            });
+            if (res.ok) {
+              alert("User role updated");
+              loadDistributorData(currentFilter, retailerDropdown.value || null, regionDropdown.value || null);
+            } else {
+              const err = await res.json().catch(() => ({}));
+              alert(err.message || "Failed to update role");
+            }
+          });
+        });
+      </script>
+</body>
+
+</html>
